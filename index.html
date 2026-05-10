@@ -1,0 +1,1486 @@
+<!DOCTYPE html>
+<html lang="pl" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>FlashCards — Nauka Hiszpańskiego</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300..700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+/* ── DESIGN TOKENS ── */
+:root, [data-theme="light"] {
+  --color-bg: #f7f6f2;
+  --color-surface: #f9f8f5;
+  --color-surface-2: #fbfbf9;
+  --color-surface-offset: #f3f0ec;
+  --color-surface-offset-2: #edeae5;
+  --color-surface-dynamic: #e6e4df;
+  --color-divider: #dcd9d5;
+  --color-border: #d4d1ca;
+  --color-text: #28251d;
+  --color-text-muted: #7a7974;
+  --color-text-faint: #bab9b4;
+  --color-text-inverse: #f9f8f4;
+  --color-primary: #01696f;
+  --color-primary-hover: #0c4e54;
+  --color-primary-active: #0f3638;
+  --color-primary-highlight: #cedcd8;
+  --color-error: #a12c7b;
+  --color-error-highlight: #e0ced7;
+  --color-success: #437a22;
+  --color-success-highlight: #d4dfcc;
+  --color-warning: #964219;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+  --shadow-sm: 0 1px 2px oklch(0.2 0.01 80 / 0.06);
+  --shadow-md: 0 4px 12px oklch(0.2 0.01 80 / 0.08);
+  --shadow-lg: 0 12px 32px oklch(0.2 0.01 80 / 0.12);
+  --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+  --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+  --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+  --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+  --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+  --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+  --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem;
+  --space-4: 1rem; --space-5: 1.25rem; --space-6: 1.5rem;
+  --space-8: 2rem; --space-10: 2.5rem; --space-12: 3rem;
+  --font-body: 'Inter', sans-serif;
+  --font-display: 'Instrument Serif', Georgia, serif;
+}
+[data-theme="dark"] {
+  --color-bg: #171614;
+  --color-surface: #1c1b19;
+  --color-surface-2: #201f1d;
+  --color-surface-offset: #1d1c1a;
+  --color-surface-offset-2: #22211f;
+  --color-surface-dynamic: #2d2c2a;
+  --color-divider: #262523;
+  --color-border: #393836;
+  --color-text: #cdccca;
+  --color-text-muted: #797876;
+  --color-text-faint: #5a5957;
+  --color-text-inverse: #2b2a28;
+  --color-primary: #4f98a3;
+  --color-primary-hover: #227f8b;
+  --color-primary-active: #1a626b;
+  --color-primary-highlight: #313b3b;
+  --color-error: #d163a7;
+  --color-error-highlight: #4c3d46;
+  --color-success: #6daa45;
+  --color-success-highlight: #3a4435;
+  --shadow-sm: 0 1px 2px oklch(0 0 0 / 0.2);
+  --shadow-md: 0 4px 12px oklch(0 0 0 / 0.3);
+  --shadow-lg: 0 12px 32px oklch(0 0 0 / 0.4);
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) {
+  --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d;
+  --color-surface-offset: #1d1c1a; --color-border: #393836;
+  --color-text: #cdccca; --color-text-muted: #797876; --color-text-faint: #5a5957;
+  --color-primary: #4f98a3; --color-primary-hover: #227f8b;
+  --color-primary-highlight: #313b3b;
+}}
+
+/* ── BASE ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-font-smoothing: antialiased; scroll-behavior: smooth; }
+body {
+  min-height: 100dvh; font-family: var(--font-body);
+  font-size: var(--text-sm); color: var(--color-text);
+  background: var(--color-bg); overflow-x: hidden;
+}
+img { display: block; max-width: 100%; }
+button { cursor: pointer; background: none; border: none; font: inherit; color: inherit; }
+input, textarea { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; border-radius: var(--radius-sm); }
+
+/* ── LAYOUT ── */
+.app {
+  display: grid;
+  grid-template-columns: 280px 1fr;
+  grid-template-rows: 56px 1fr;
+  height: 100dvh;
+  overflow: hidden;
+}
+@media (max-width: 767px) {
+  .app {
+    grid-template-columns: 1fr;
+    grid-template-rows: 56px 1fr;
+  }
+}
+
+/* ── TOPBAR ── */
+.topbar {
+  grid-column: 1 / -1;
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-divider);
+  display: flex; align-items: center;
+  padding: 0 var(--space-4);
+  gap: var(--space-3);
+  position: sticky; top: 0; z-index: 10;
+}
+.topbar-logo {
+  display: flex; align-items: center; gap: var(--space-2);
+  font-family: var(--font-display); font-size: var(--text-lg);
+  color: var(--color-primary); letter-spacing: -0.01em;
+  margin-right: auto;
+}
+.topbar-logo svg { width: 28px; height: 28px; }
+.btn-icon {
+  width: 36px; height: 36px;
+  border-radius: var(--radius-md);
+  display: flex; align-items: center; justify-content: center;
+  color: var(--color-text-muted);
+  transition: background var(--transition), color var(--transition);
+  flex-shrink: 0;
+}
+.btn-icon:hover { background: var(--color-surface-offset); color: var(--color-text); }
+.btn-icon:active { background: var(--color-surface-dynamic); }
+.hamburger { display: none; }
+@media (max-width: 767px) { .hamburger { display: flex; } }
+
+/* ── SIDEBAR ── */
+.sidebar {
+  background: var(--color-surface);
+  border-right: 1px solid var(--color-divider);
+  overflow-y: auto; overflow-x: hidden;
+  padding: var(--space-3) var(--space-2);
+  display: flex; flex-direction: column; gap: var(--space-1);
+}
+@media (max-width: 767px) {
+  .sidebar {
+    position: fixed; top: 56px; left: 0; bottom: 0; width: 280px; z-index: 20;
+    transform: translateX(-100%); transition: transform 280ms cubic-bezier(0.16,1,0.3,1);
+    box-shadow: var(--shadow-lg);
+  }
+  .sidebar.open { transform: translateX(0); }
+}
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 56px 0 0 0; z-index: 15;
+  background: oklch(0.2 0.01 80 / 0.4);
+}
+.sidebar-overlay.visible { display: block; }
+
+.sidebar-header {
+  font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--color-text-faint);
+  padding: var(--space-2) var(--space-3) var(--space-1);
+}
+.folder-item {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  cursor: pointer; min-height: 36px;
+  transition: background var(--transition);
+  user-select: none;
+}
+.folder-item:hover { background: var(--color-surface-offset); }
+.folder-item.active { background: var(--color-primary-highlight); color: var(--color-primary); }
+.folder-item .folder-icon { font-size: 14px; flex-shrink: 0; opacity: 0.7; }
+.folder-item .folder-name {
+  flex: 1; font-size: var(--text-sm); white-space: nowrap;
+  overflow: hidden; text-overflow: ellipsis;
+}
+.folder-item .folder-count {
+  font-size: var(--text-xs); color: var(--color-text-faint);
+  background: var(--color-surface-offset); border-radius: var(--radius-full);
+  padding: 1px 7px; font-variant-numeric: tabular-nums;
+}
+.folder-item.active .folder-count {
+  background: oklch(from var(--color-primary) l c h / 0.15);
+  color: var(--color-primary);
+}
+.subfolder-list { padding-left: var(--space-4); display: flex; flex-direction: column; gap: var(--space-1); }
+.add-folder-btn {
+  display: flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md); cursor: pointer;
+  color: var(--color-text-muted); font-size: var(--text-sm);
+  transition: background var(--transition), color var(--transition);
+  margin-top: var(--space-2);
+}
+.add-folder-btn:hover { background: var(--color-surface-offset); color: var(--color-primary); }
+.chevron {
+  margin-left: auto; transition: transform var(--transition);
+  color: var(--color-text-faint); flex-shrink: 0;
+}
+.chevron.open { transform: rotate(90deg); }
+
+/* ── MAIN ── */
+.main {
+  overflow-y: auto; background: var(--color-bg);
+  padding: var(--space-6);
+  display: flex; flex-direction: column; gap: var(--space-6);
+}
+@media (max-width: 480px) { .main { padding: var(--space-4); } }
+
+.view { display: none; }
+.view.active { display: flex; flex-direction: column; gap: var(--space-6); }
+
+/* ── PAGE HEADER ── */
+.page-header { display: flex; align-items: flex-start; justify-content: space-between; gap: var(--space-4); flex-wrap: wrap; }
+.page-title {
+  font-family: var(--font-display); font-size: var(--text-xl);
+  line-height: 1.15; color: var(--color-text);
+}
+.page-subtitle { font-size: var(--text-sm); color: var(--color-text-muted); margin-top: var(--space-1); }
+.breadcrumb {
+  display: flex; align-items: center; gap: var(--space-2);
+  font-size: var(--text-xs); color: var(--color-text-muted);
+  margin-bottom: var(--space-2);
+}
+.breadcrumb-sep { color: var(--color-text-faint); }
+.breadcrumb-link { cursor: pointer; color: var(--color-text-muted); }
+.breadcrumb-link:hover { color: var(--color-primary); }
+
+/* ── BUTTONS ── */
+.btn {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-md); font-size: var(--text-sm); font-weight: 500;
+  transition: background var(--transition), color var(--transition), box-shadow var(--transition);
+  white-space: nowrap; min-height: 36px;
+}
+.btn-primary {
+  background: var(--color-primary); color: var(--color-text-inverse);
+  box-shadow: var(--shadow-sm);
+}
+.btn-primary:hover { background: var(--color-primary-hover); box-shadow: var(--shadow-md); }
+.btn-primary:active { background: var(--color-primary-active); }
+.btn-ghost {
+  background: transparent; color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+}
+.btn-ghost:hover { background: var(--color-surface-offset); color: var(--color-text); }
+.btn-danger {
+  background: transparent; color: var(--color-error);
+  border: 1px solid oklch(from var(--color-error) l c h / 0.3);
+}
+.btn-danger:hover { background: var(--color-error-highlight); }
+.header-actions { display: flex; gap: var(--space-2); flex-wrap: wrap; }
+
+/* ── CARDS GRID ── */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+  gap: var(--space-4);
+}
+.card {
+  background: var(--color-surface);
+  border: 1px solid oklch(from var(--color-text) l c h / 0.08);
+  border-radius: var(--radius-xl);
+  padding: var(--space-5);
+  cursor: pointer;
+  transition: box-shadow var(--transition), transform var(--transition);
+  display: flex; flex-direction: column; gap: var(--space-3);
+  position: relative;
+}
+.card:hover { box-shadow: var(--shadow-md); transform: translateY(-1px); }
+.card:active { transform: translateY(0); }
+.card-icon { font-size: 24px; }
+.card-title { font-weight: 600; font-size: var(--text-base); line-height: 1.3; }
+.card-meta { font-size: var(--text-xs); color: var(--color-text-muted); }
+.card-actions {
+  position: absolute; top: var(--space-3); right: var(--space-3);
+  display: flex; gap: var(--space-1); opacity: 0;
+  transition: opacity var(--transition);
+}
+.card:hover .card-actions { opacity: 1; }
+.card-actions .btn-icon { width: 30px; height: 30px; font-size: 13px; }
+.card-badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  font-size: var(--text-xs); padding: 2px 8px;
+  border-radius: var(--radius-full);
+  background: var(--color-primary-highlight);
+  color: var(--color-primary); font-weight: 500;
+  width: fit-content;
+}
+
+/* ── FLASHCARD STUDY ── */
+.study-header {
+  display: flex; align-items: center; gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.progress-bar-wrap {
+  flex: 1; min-width: 120px;
+  height: 6px; background: var(--color-surface-dynamic);
+  border-radius: var(--radius-full); overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; background: var(--color-primary);
+  border-radius: var(--radius-full);
+  transition: width 400ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+.study-counter { font-size: var(--text-xs); color: var(--color-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+.flashcard-stage {
+  display: flex; justify-content: center; align-items: center;
+  padding: var(--space-4) 0;
+}
+.flashcard-wrapper {
+  width: 100%; max-width: 560px;
+  perspective: 1000px;
+}
+.flashcard {
+  width: 100%; aspect-ratio: 16/10;
+  position: relative; cursor: pointer;
+  transform-style: preserve-3d;
+  transition: transform 500ms cubic-bezier(0.16,1,0.3,1);
+}
+.flashcard.flipped { transform: rotateY(180deg); }
+.flashcard-front, .flashcard-back {
+  position: absolute; inset: 0;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: var(--radius-xl);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: var(--space-8);
+  text-align: center;
+  border: 1px solid oklch(from var(--color-text) l c h / 0.08);
+  box-shadow: var(--shadow-md);
+}
+.flashcard-front {
+  background: var(--color-surface);
+}
+.flashcard-back {
+  background: var(--color-primary);
+  color: var(--color-text-inverse);
+  transform: rotateY(180deg);
+}
+.flashcard-label {
+  font-size: var(--text-xs); font-weight: 600; letter-spacing: 0.1em;
+  text-transform: uppercase; opacity: 0.5; margin-bottom: var(--space-4);
+}
+.flashcard-text {
+  font-family: var(--font-display); font-size: clamp(1.2rem, 3vw, 2rem);
+  line-height: 1.3; font-style: italic;
+}
+.flashcard-hint {
+  margin-top: var(--space-4); font-size: var(--text-xs); opacity: 0.5;
+}
+.flashcard-example {
+  margin-top: var(--space-3); font-size: var(--text-sm); opacity: 0.85;
+  font-style: normal; line-height: 1.5;
+}
+.study-controls {
+  display: flex; justify-content: center; gap: var(--space-3);
+  flex-wrap: wrap;
+}
+.btn-result {
+  display: inline-flex; align-items: center; gap: var(--space-2);
+  padding: var(--space-3) var(--space-6);
+  border-radius: var(--radius-lg); font-size: var(--text-sm); font-weight: 600;
+  transition: background var(--transition), transform var(--transition), box-shadow var(--transition);
+  min-height: 44px;
+}
+.btn-result:active { transform: scale(0.97); }
+.btn-again { background: var(--color-error-highlight); color: var(--color-error); }
+.btn-again:hover { background: oklch(from var(--color-error) l c h / 0.2); }
+.btn-good { background: var(--color-success-highlight); color: var(--color-success); }
+.btn-good:hover { background: oklch(from var(--color-success) l c h / 0.25); }
+.study-result-controls { display: none; justify-content: center; gap: var(--space-3); flex-wrap: wrap; }
+.study-result-controls.visible { display: flex; }
+.study-flip-hint { text-align: center; font-size: var(--text-xs); color: var(--color-text-faint); }
+
+/* ── EDIT VIEW (flashcard list) ── */
+.fc-list { display: flex; flex-direction: column; gap: var(--space-3); }
+.fc-row {
+  background: var(--color-surface);
+  border: 1px solid oklch(from var(--color-text) l c h / 0.08);
+  border-radius: var(--radius-lg);
+  display: grid; grid-template-columns: 1fr 1fr auto;
+  gap: var(--space-3); align-items: start; padding: var(--space-4);
+  transition: box-shadow var(--transition);
+}
+.fc-row:hover { box-shadow: var(--shadow-sm); }
+@media (max-width: 600px) {
+  .fc-row { grid-template-columns: 1fr; }
+}
+.fc-field {
+  display: flex; flex-direction: column; gap: var(--space-1);
+}
+.fc-field label { font-size: var(--text-xs); font-weight: 600; color: var(--color-text-faint); letter-spacing: 0.06em; text-transform: uppercase; }
+.fc-input {
+  width: 100%; padding: var(--space-2) var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-sm); color: var(--color-text);
+  transition: border-color var(--transition), box-shadow var(--transition);
+  min-height: 36px; resize: vertical;
+}
+.fc-input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px oklch(from var(--color-primary) l c h / 0.15); outline: none; }
+.fc-input::placeholder { color: var(--color-text-faint); }
+.fc-delete {
+  padding: var(--space-2);
+  color: var(--color-text-faint); border-radius: var(--radius-md);
+  transition: background var(--transition), color var(--transition);
+  min-height: 36px; min-width: 36px;
+}
+.fc-delete:hover { background: var(--color-error-highlight); color: var(--color-error); }
+
+/* ── EMPTY STATE ── */
+.empty-state {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; padding: var(--space-12) var(--space-8);
+  color: var(--color-text-muted); gap: var(--space-4);
+}
+.empty-icon { font-size: 48px; opacity: 0.3; }
+.empty-state h3 { font-size: var(--text-lg); color: var(--color-text); font-weight: 600; }
+.empty-state p { max-width: 36ch; font-size: var(--text-sm); }
+
+/* ── MODAL ── */
+.modal-overlay {
+  position: fixed; inset: 0; z-index: 100;
+  background: oklch(0.2 0.01 80 / 0.5);
+  display: flex; align-items: center; justify-content: center;
+  padding: var(--space-4);
+  opacity: 0; pointer-events: none;
+  transition: opacity 200ms ease;
+}
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal {
+  background: var(--color-surface);
+  border-radius: var(--radius-xl);
+  padding: var(--space-6);
+  width: 100%; max-width: 440px;
+  box-shadow: var(--shadow-lg);
+  transform: scale(0.95) translateY(8px);
+  transition: transform 250ms cubic-bezier(0.16,1,0.3,1);
+  display: flex; flex-direction: column; gap: var(--space-4);
+}
+.modal-overlay.open .modal { transform: scale(1) translateY(0); }
+.modal-title { font-size: var(--text-lg); font-weight: 700; }
+.modal-field { display: flex; flex-direction: column; gap: var(--space-2); }
+.modal-label { font-size: var(--text-sm); font-weight: 500; }
+.modal-input {
+  width: 100%; padding: var(--space-3);
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  font-size: var(--text-base); color: var(--color-text);
+  transition: border-color var(--transition), box-shadow var(--transition);
+}
+.modal-input:focus { border-color: var(--color-primary); box-shadow: 0 0 0 3px oklch(from var(--color-primary) l c h / 0.15); outline: none; }
+.modal-actions { display: flex; justify-content: flex-end; gap: var(--space-2); margin-top: var(--space-2); }
+
+/* ── SESSION COMPLETE ── */
+.session-complete {
+  display: flex; flex-direction: column; align-items: center;
+  text-align: center; gap: var(--space-5); padding: var(--space-12) var(--space-6);
+}
+.session-trophy { font-size: 64px; animation: bounceIn 0.6s cubic-bezier(0.16,1,0.3,1); }
+@keyframes bounceIn {
+  0% { transform: scale(0.3); opacity: 0; }
+  60% { transform: scale(1.1); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.session-stats {
+  display: flex; gap: var(--space-6); flex-wrap: wrap; justify-content: center;
+}
+.stat-pill {
+  display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--color-surface); border-radius: var(--radius-xl);
+  padding: var(--space-4) var(--space-6); border: 1px solid var(--color-border);
+}
+.stat-num { font-size: var(--text-xl); font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+.stat-label { font-size: var(--text-xs); color: var(--color-text-muted); text-transform: uppercase; letter-spacing: 0.06em; }
+.stat-good .stat-num { color: var(--color-success); }
+.stat-again .stat-num { color: var(--color-error); }
+
+/* ── DRAG HANDLE placeholder, transitions ── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+  <!-- TOPBAR -->
+  <header class="topbar">
+    <button class="btn-icon hamburger" id="hamburger" aria-label="Otwórz menu">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+    </button>
+    <div id="saveIndicator" style="font-size:var(--text-xs);color:var(--color-text-faint);white-space:nowrap;display:none;align-items:center;gap:4px;"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>Zapisano</div>
+    <div class="topbar-logo">
+      <svg viewBox="0 0 28 28" fill="none" aria-label="FlashCards Español logo">
+        <rect width="28" height="28" rx="7" fill="currentColor" opacity="0.12"/>
+        <rect x="5" y="8" width="16" height="11" rx="3" fill="currentColor" opacity="0.25"/>
+        <rect x="7" y="6" width="16" height="11" rx="3" fill="currentColor"/>
+        <line x1="10" y1="10.5" x2="20" y2="10.5" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.7"/>
+        <line x1="10" y1="13" x2="17" y2="13" stroke="white" stroke-width="1.5" stroke-linecap="round" opacity="0.5"/>
+      </svg>
+      FlashCards
+    </div>
+    <button class="btn-icon" id="themeToggle" aria-label="Zmień motyw" data-theme-toggle>
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>
+    </button>
+    <button class="btn-icon" id="exportBtn" aria-label="Eksportuj dane" title="Eksportuj do pliku JSON">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    </button>
+    <label class="btn-icon" id="importLabel" aria-label="Importuj dane" title="Importuj z pliku JSON" style="cursor:pointer;">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+      <input type="file" id="importInput" accept=".json" style="display:none;">
+    </label>
+  </header>
+
+  <!-- SIDEBAR OVERLAY -->
+  <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar" id="sidebar" aria-label="Nawigacja folderów">
+    <div class="sidebar-header">Foldery</div>
+    <div id="folderTree"></div>
+    <button class="add-folder-btn" id="addFolderBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      Nowy folder
+    </button>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main" id="main" role="main">
+
+    <!-- HOME VIEW -->
+    <div class="view active" id="view-home">
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Moje foldery</h1>
+          <p class="page-subtitle">Organizuj fiszki według tematu</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-primary" id="addFolderMainBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nowy folder
+          </button>
+        </div>
+      </div>
+      <div class="cards-grid" id="homeFolderGrid"></div>
+    </div>
+
+    <!-- FOLDER VIEW (subfolder list) -->
+    <div class="view" id="view-folder">
+      <div id="folderBreadcrumb" class="breadcrumb"></div>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="folderViewTitle">Carpeta</h1>
+          <p class="page-subtitle" id="folderViewSubtitle"></p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-ghost" id="addSubfolderBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Podfolder
+          </button>
+          <button class="btn btn-primary" id="addDeckBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Nowy zestaw
+          </button>
+        </div>
+      </div>
+      <div class="cards-grid" id="folderContentGrid"></div>
+    </div>
+
+    <!-- DECK VIEW (study or edit) -->
+    <div class="view" id="view-deck">
+      <div id="deckBreadcrumb" class="breadcrumb"></div>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="deckViewTitle">Zestaw</h1>
+          <p class="page-subtitle" id="deckViewSubtitle"></p>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-ghost" id="editDeckBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+            Edytuj
+          </button>
+          <button class="btn btn-primary" id="studyDeckBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Ucz się
+          </button>
+        </div>
+      </div>
+      <!-- Flashcard preview list -->
+      <div id="deckCardList" class="fc-list"></div>
+    </div>
+
+    <!-- EDIT DECK VIEW -->
+    <div class="view" id="view-edit">
+      <div id="editBreadcrumb" class="breadcrumb"></div>
+      <div class="page-header">
+        <div>
+          <h1 class="page-title" id="editViewTitle">Edytuj zestaw</h1>
+        </div>
+        <div class="header-actions">
+          <button class="btn btn-ghost" id="cancelEditBtn">Anuluj</button>
+          <button class="btn btn-primary" id="saveEditBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+            Zapisz
+          </button>
+        </div>
+      </div>
+      <div id="editCardList" class="fc-list"></div>
+      <button class="btn btn-ghost" id="addCardBtn" style="align-self:flex-start;">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+        Dodaj kartę
+      </button>
+    </div>
+
+    <!-- STUDY VIEW -->
+    <div class="view" id="view-study">
+      <div class="study-header">
+        <button class="btn btn-ghost" id="exitStudyBtn" style="padding: var(--space-2);">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+          Wyjdź
+        </button>
+        <h2 id="studyDeckName" style="font-weight:600; font-size: var(--text-base);">Zestaw</h2>
+        <div class="progress-bar-wrap">
+          <div class="progress-bar-fill" id="progressFill" style="width:0%"></div>
+        </div>
+        <span class="study-counter" id="studyCounter">0/0</span>
+      </div>
+
+      <div class="flashcard-stage">
+        <div class="flashcard-wrapper">
+          <div class="flashcard" id="flashcard" role="button" tabindex="0" aria-label="Odwróć kartę">
+            <div class="flashcard-front">
+              <span class="flashcard-label">Pytanie</span>
+              <div class="flashcard-text" id="cardFront">—</div>
+              <span class="flashcard-hint">Dotknij, aby zobaczyć odpowiedź</span>
+            </div>
+            <div class="flashcard-back">
+              <span class="flashcard-label" style="color:rgba(255,255,255,0.6)">Odpowiedź</span>
+              <div class="flashcard-text" id="cardBack">—</div>
+              <div class="flashcard-example" id="cardExample"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="study-controls" id="studyControls">
+        <button class="btn btn-primary" id="flipBtn" style="min-width:140px; min-height:44px;">
+          Odwróć ↩
+        </button>
+      </div>
+
+      <div class="study-result-controls" id="resultControls">
+        <button class="btn-result btn-again" id="againBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M1 4v6h6"/><path d="M3.51 15a9 9 0 1 0 .49-3"/></svg>
+          Powtórz
+        </button>
+        <button class="btn-result btn-good" id="goodBtn">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+          Pamiętam!
+        </button>
+      </div>
+
+      <!-- SESSION COMPLETE -->
+      <div id="sessionComplete" class="session-complete" style="display:none;">
+        <div class="session-trophy">🎉</div>
+        <h2 style="font-family:var(--font-display); font-size:var(--text-xl);">Sesja zakończona!</h2>
+        <div class="session-stats">
+          <div class="stat-pill stat-good">
+            <span class="stat-num" id="statGood">0</span>
+            <span class="stat-label">Zapamiętane</span>
+          </div>
+          <div class="stat-pill stat-again">
+            <span class="stat-num" id="statAgain">0</span>
+            <span class="stat-label">Do powtórki</span>
+          </div>
+        </div>
+        <div style="display:flex;gap:var(--space-3);">
+          <button class="btn btn-ghost" id="repeatBtn">Powtórz fallidos</button>
+          <button class="btn btn-primary" id="finishBtn">Zakończ</button>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <h2 class="modal-title" id="modalTitle">Nowy folder</h2>
+    <div class="modal-field">
+      <label class="modal-label" for="modalInput" id="modalLabel">Nazwa</label>
+      <input class="modal-input" id="modalInput" type="text" placeholder="Ej. Czasowniki">
+    </div>
+    <div class="modal-field" id="modalEmojiField">
+      <label class="modal-label">Ikona (emoji)</label>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;" id="emojiPicker"></div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-ghost" id="modalCancel">Anuluj</button>
+      <button class="btn btn-primary" id="modalConfirm">Utwórz</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── STATE ──
+let state = {
+  folders: [], // { id, name, icon, subfolders: [], decks: [] }
+  currentView: 'home',
+  currentFolderId: null,
+  currentSubfolderId: null,
+  currentDeckId: null,
+  studyQueue: [],
+  studyIndex: 0,
+  studyGood: 0,
+  studyAgain: [],
+  isFlipped: false,
+};
+
+// SAMPLE DATA
+function seedData() {
+  const verbosId = uid();
+  const tiemposId = uid();
+  const haberDeckId = uid();
+  state.folders = [
+    {
+      id: verbosId, name: 'Czasowniki', icon: '📚',
+      subfolders: [
+        {
+          id: tiemposId, name: 'Czasy złożone', icon: '🕐',
+          decks: [
+            {
+              id: haberDeckId, name: 'Haber — Pretérito Perfecto', icon: '✏️',
+              cards: [
+                { id: uid(), front: 'yo', back: 'he', example: 'Yo he comido paella.' },
+                { id: uid(), front: 'tú', back: 'has', example: 'Tú has visitado Galicia.' },
+                { id: uid(), front: 'él / ella', back: 'ha', example: 'Ella ha llegado tarde.' },
+                { id: uid(), front: 'nosotros', back: 'hemos', example: 'Nosotros hemos terminado.' },
+                { id: uid(), front: 'vosotros', back: 'habéis', example: 'Vosotros habéis estudiado.' },
+                { id: uid(), front: 'ellos', back: 'han', example: 'Ellos han salido ya.' },
+              ]
+            }
+          ]
+        }
+      ],
+      decks: []
+    },
+    {
+      id: uid(), name: 'Słownictwo', icon: '💬',
+      subfolders: [],
+      decks: [
+        {
+          id: uid(), name: 'Codzienne zwroty', icon: '🗣️',
+          cards: [
+            { id: uid(), front: 'Jak tam?', back: 'Jak leci?', example: '— Jak tam? — Muy bien, gracias.' },
+            { id: uid(), front: 'Miło cię widzieć', back: 'Miło cię widzieć', example: 'Miło cię widzieć de nuevo.' },
+          ]
+        }
+      ]
+    }
+  ];
+}
+
+function uid() { return Math.random().toString(36).slice(2, 10); }
+
+// ── THEME TOGGLE ──
+(function(){
+  const btn = document.querySelector('[data-theme-toggle]');
+  const root = document.documentElement;
+  let theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+  root.setAttribute('data-theme', theme);
+  function updateIcon() {
+    btn.innerHTML = theme === 'dark'
+      ? '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/></svg>'
+      : '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+  updateIcon();
+  btn.addEventListener('click', () => {
+    theme = theme === 'dark' ? 'light' : 'dark';
+    root.setAttribute('data-theme', theme);
+    updateIcon();
+  });
+})();
+
+// ── MOBILE SIDEBAR ──
+const hamburger = document.getElementById('hamburger');
+const sidebar = document.getElementById('sidebar');
+const sidebarOverlay = document.getElementById('sidebarOverlay');
+function closeSidebar() { sidebar.classList.remove('open'); sidebarOverlay.classList.remove('visible'); }
+hamburger.addEventListener('click', () => {
+  const open = sidebar.classList.toggle('open');
+  sidebarOverlay.classList.toggle('visible', open);
+});
+sidebarOverlay.addEventListener('click', closeSidebar);
+
+// ── ROUTING ──
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.getElementById('view-' + name).classList.add('active');
+  state.currentView = name;
+  document.getElementById('main').scrollTop = 0;
+  closeSidebar();
+}
+
+// ── MODAL ──
+const EMOJIS = ['📚','📖','✏️','📝','🗣️','💬','🕐','🇪🇸','⚡','🌟','🎯','📌','🧩','🔠','✅','🏆','💡','🌿','🔥','🎨'];
+const modal = document.getElementById('modal');
+const modalInput = document.getElementById('modalInput');
+const modalTitle = document.getElementById('modalTitle');
+const modalLabel = document.getElementById('modalLabel');
+const modalConfirm = document.getElementById('modalConfirm');
+const modalCancel = document.getElementById('modalCancel');
+const modalEmojiField = document.getElementById('modalEmojiField');
+const emojiPicker = document.getElementById('emojiPicker');
+let selectedEmoji = '📚';
+let modalCallback = null;
+
+function openModal(title, placeholder, defaultEmoji, onConfirm, showEmoji = true) {
+  modalTitle.textContent = title;
+  modalInput.placeholder = placeholder;
+  modalInput.value = '';
+  modalEmojiField.style.display = showEmoji ? '' : 'none';
+  selectedEmoji = defaultEmoji || '📚';
+  emojiPicker.innerHTML = EMOJIS.map(e => `<button type="button" onclick="selectEmoji('${e}')" style="font-size:22px;padding:4px 6px;border-radius:6px;cursor:pointer;background:${e === selectedEmoji ? 'var(--color-primary-highlight)' : 'transparent'};border:1px solid ${e === selectedEmoji ? 'var(--color-primary)' : 'transparent'};transition:background 0.15s,border-color 0.15s;">${e}</button>`).join('');
+  modalCallback = onConfirm;
+  modal.classList.add('open');
+  setTimeout(() => modalInput.focus(), 50);
+}
+function closeModal() { modal.classList.remove('open'); modalCallback = null; }
+function selectEmoji(e) {
+  selectedEmoji = e;
+  emojiPicker.querySelectorAll('button').forEach(b => {
+    const isSelected = b.textContent === e;
+    b.style.background = isSelected ? 'var(--color-primary-highlight)' : 'transparent';
+    b.style.borderColor = isSelected ? 'var(--color-primary)' : 'transparent';
+  });
+}
+modalCancel.addEventListener('click', closeModal);
+modal.addEventListener('click', e => { if (e.target === modal) closeModal(); });
+modalConfirm.addEventListener('click', () => {
+  const val = modalInput.value.trim();
+  if (!val) { modalInput.focus(); return; }
+  if (modalCallback) modalCallback(val, selectedEmoji);
+  closeModal();
+});
+modalInput.addEventListener('keydown', e => { if (e.key === 'Enter') modalConfirm.click(); });
+
+// ── RENDER ──
+function renderAll() {
+  renderSidebar();
+  renderCurrentView();
+  saveToStorage();
+}
+
+function renderSidebar() {
+  const tree = document.getElementById('folderTree');
+  tree.innerHTML = '';
+  state.folders.forEach(f => {
+    const hasSubs = f.subfolders && f.subfolders.length > 0;
+    const isOpen = state._openFolders && state._openFolders[f.id];
+    const isActive = state.currentFolderId === f.id;
+    const wrapper = document.createElement('div');
+    const item = document.createElement('div');
+    item.className = 'folder-item' + (isActive && !state.currentSubfolderId ? ' active' : '');
+    const totalCards = countCards(f);
+    item.innerHTML = `
+      <span class="folder-icon">${f.icon}</span>
+      <span class="folder-name">${esc(f.name)}</span>
+      ${totalCards > 0 ? `<span class="folder-count">${totalCards}</span>` : ''}
+      ${hasSubs ? `<span class="chevron${isOpen ? ' open' : ''}"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"/></svg></span>` : ''}
+    `;
+    item.addEventListener('click', (e) => {
+      if (hasSubs) {
+        if (!state._openFolders) state._openFolders = {};
+        state._openFolders[f.id] = !state._openFolders[f.id];
+      }
+      navigateToFolder(f.id);
+    });
+    wrapper.appendChild(item);
+    if (hasSubs && isOpen) {
+      const subList = document.createElement('div');
+      subList.className = 'subfolder-list';
+      f.subfolders.forEach(sf => {
+        const sfItem = document.createElement('div');
+        sfItem.className = 'folder-item' + (state.currentSubfolderId === sf.id ? ' active' : '');
+        const sfCards = countCards(sf);
+        sfItem.innerHTML = `
+          <span class="folder-icon">${sf.icon}</span>
+          <span class="folder-name">${esc(sf.name)}</span>
+          ${sfCards > 0 ? `<span class="folder-count">${sfCards}</span>` : ''}
+        `;
+        sfItem.addEventListener('click', e => { e.stopPropagation(); navigateToSubfolder(f.id, sf.id); });
+        subList.appendChild(sfItem);
+      });
+      wrapper.appendChild(subList);
+    }
+    tree.appendChild(wrapper);
+  });
+}
+
+function countCards(folderOrSub) {
+  let n = 0;
+  (folderOrSub.decks || []).forEach(d => n += (d.cards || []).length);
+  (folderOrSub.subfolders || []).forEach(sf => n += countCards(sf));
+  return n;
+}
+
+function esc(s) { const d = document.createElement('div'); d.textContent = s; return d.innerHTML; }
+
+function renderCurrentView() {
+  if (state.currentView === 'home') renderHomeView();
+  else if (state.currentView === 'folder') renderFolderView();
+  else if (state.currentView === 'deck') renderDeckView();
+  else if (state.currentView === 'edit') renderEditView();
+}
+
+// ── HOME VIEW ──
+function renderHomeView() {
+  const grid = document.getElementById('homeFolderGrid');
+  grid.innerHTML = '';
+  if (!state.folders.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">📂</div>
+      <h3>Brak folderów</h3>
+      <p>Utwórz pierwszy folder, aby organizować swoje zestawy fiszek.</p>
+    </div>`;
+    return;
+  }
+  state.folders.forEach(f => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const totalCards = countCards(f);
+    const totalDecks = (f.decks || []).length + (f.subfolders || []).reduce((a,s) => a + (s.decks||[]).length, 0);
+    card.innerHTML = `
+      <div class="card-actions">
+        <button class="btn-icon" title="Usuń folder" onclick="deleteFolder('${f.id}', event)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+      <div class="card-icon">${f.icon}</div>
+      <div class="card-title">${esc(f.name)}</div>
+      <div class="card-meta">${totalDecks} zestaw${totalDecks !== 1 ? 's' : ''} · ${totalCards} karta${totalCards !== 1 ? 's' : ''}</div>
+    `;
+    card.addEventListener('click', () => navigateToFolder(f.id));
+    grid.appendChild(card);
+  });
+}
+
+// ── FOLDER VIEW ──
+function navigateToFolder(folderId) {
+  state.currentFolderId = folderId;
+  state.currentSubfolderId = null;
+  state.currentDeckId = null;
+  showView('folder');
+  renderFolderView();
+  renderSidebar();
+}
+
+function navigateToSubfolder(folderId, subfolderId) {
+  state.currentFolderId = folderId;
+  state.currentSubfolderId = subfolderId;
+  state.currentDeckId = null;
+  showView('folder');
+  renderFolderView();
+  renderSidebar();
+}
+
+function getCurrentFolderData() {
+  const f = state.folders.find(x => x.id === state.currentFolderId);
+  if (!f) return null;
+  if (state.currentSubfolderId) {
+    return f.subfolders.find(x => x.id === state.currentSubfolderId) || null;
+  }
+  return f;
+}
+
+function renderFolderView() {
+  const folderData = getCurrentFolderData();
+  if (!folderData) return;
+  const parentFolder = state.folders.find(x => x.id === state.currentFolderId);
+
+  // Breadcrumb
+  const bc = document.getElementById('folderBreadcrumb');
+  if (state.currentSubfolderId && parentFolder) {
+    bc.innerHTML = `<span class="breadcrumb-link" onclick="showHome()">Start</span>
+      <span class="breadcrumb-sep">/</span>
+      <span class="breadcrumb-link" onclick="navigateToFolder('${parentFolder.id}')">${esc(parentFolder.name)}</span>
+      <span class="breadcrumb-sep">/</span>
+      <span>${esc(folderData.name)}</span>`;
+  } else {
+    bc.innerHTML = `<span class="breadcrumb-link" onclick="showHome()">Start</span>
+      <span class="breadcrumb-sep">/</span>
+      <span>${esc(folderData.name)}</span>`;
+  }
+
+  document.getElementById('folderViewTitle').textContent = folderData.name;
+  const totalCards = countCards(folderData);
+  const subfolderCount = (folderData.subfolders || []).length;
+  const deckCount = (folderData.decks || []).length;
+  let subtitle = [];
+  if (subfolderCount) subtitle.push(`${subfolderCount} podfolder${subfolderCount !== 1 ? 's' : ''}`);
+  if (deckCount) subtitle.push(`${deckCount} zestaw${deckCount !== 1 ? 's' : ''}`);
+  if (totalCards) subtitle.push(`${totalCards} karta${totalCards !== 1 ? 's' : ''}`);
+  document.getElementById('folderViewSubtitle').textContent = subtitle.join(' · ');
+
+  const grid = document.getElementById('folderContentGrid');
+  grid.innerHTML = '';
+
+  // Show subfolder cards (only at top-level folder)
+  if (!state.currentSubfolderId) {
+    (folderData.subfolders || []).forEach(sf => {
+      const card = document.createElement('div');
+      card.className = 'card';
+      const sfCards = countCards(sf);
+      card.innerHTML = `
+        <div class="card-actions">
+          <button class="btn-icon" title="Eliminar podfolder" onclick="deleteSubfolder('${folderData.id}','${sf.id}',event)">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+          </button>
+        </div>
+        <div class="card-icon">${sf.icon}</div>
+        <div class="card-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg> Podfolder</div>
+        <div class="card-title">${esc(sf.name)}</div>
+        <div class="card-meta">${sfCards} karta${sfCards !== 1 ? 's' : ''}</div>
+      `;
+      card.addEventListener('click', () => navigateToSubfolder(folderData.id, sf.id));
+      grid.appendChild(card);
+    });
+  }
+
+  // Show deck cards
+  (folderData.decks || []).forEach(deck => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    const n = (deck.cards || []).length;
+    card.innerHTML = `
+      <div class="card-actions">
+        <button class="btn-icon" title="Eliminar zestaw" onclick="deleteDeck('${deck.id}',event)">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+        </button>
+      </div>
+      <div class="card-icon">${deck.icon}</div>
+      <div class="card-badge"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg> Zestaw</div>
+      <div class="card-title">${esc(deck.name)}</div>
+      <div class="card-meta">${n} karta${n !== 1 ? 's' : ''}</div>
+    `;
+    card.addEventListener('click', () => navigateToDeck(deck.id));
+    grid.appendChild(card);
+  });
+
+  if (!grid.children.length) {
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+      <div class="empty-icon">🃏</div>
+      <h3>Pusty folder</h3>
+      <p>Dodaj zestaw fiszek lub podfoldery, aby lepiej zorganizować swoją naukę.</p>
+    </div>`;
+  }
+}
+
+// ── DECK VIEW ──
+function navigateToDeck(deckId) {
+  state.currentDeckId = deckId;
+  showView('deck');
+  renderDeckView();
+}
+
+function getCurrentDeck() {
+  const folderData = getCurrentFolderData();
+  if (!folderData) return null;
+  return (folderData.decks || []).find(d => d.id === state.currentDeckId) || null;
+}
+
+function getBreadcrumbHTML(forId) {
+  const parentFolder = state.folders.find(x => x.id === state.currentFolderId);
+  const folderData = getCurrentFolderData();
+  let html = `<span class="breadcrumb-link" onclick="showHome()">Start</span><span class="breadcrumb-sep">/</span>`;
+  if (parentFolder && state.currentSubfolderId) {
+    html += `<span class="breadcrumb-link" onclick="navigateToFolder('${parentFolder.id}')">${esc(parentFolder.name)}</span><span class="breadcrumb-sep">/</span>`;
+    html += `<span class="breadcrumb-link" onclick="navigateToSubfolder('${parentFolder.id}','${state.currentSubfolderId}')">${esc(folderData.name)}</span><span class="breadcrumb-sep">/</span>`;
+  } else if (parentFolder) {
+    html += `<span class="breadcrumb-link" onclick="navigateToFolder('${parentFolder.id}')">${esc(parentFolder.name)}</span><span class="breadcrumb-sep">/</span>`;
+  }
+  return html;
+}
+
+function renderDeckView() {
+  const deck = getCurrentDeck();
+  if (!deck) return;
+  document.getElementById('deckBreadcrumb').innerHTML = getBreadcrumbHTML() + `<span>${esc(deck.name)}</span>`;
+  document.getElementById('deckViewTitle').textContent = deck.name;
+  document.getElementById('deckViewSubtitle').textContent = `${(deck.cards||[]).length} karta${(deck.cards||[]).length !== 1 ? 's' : ''}`;
+  const list = document.getElementById('deckCardList');
+  list.innerHTML = '';
+  if (!deck.cards || !deck.cards.length) {
+    list.innerHTML = `<div class="empty-state">
+      <div class="empty-icon">✏️</div>
+      <h3>Brak kart</h3>
+      <p>Haz clic en "Edytuj" para añadir tus primeras flashcards.</p>
+    </div>`;
+    return;
+  }
+  deck.cards.forEach((c, i) => {
+    const row = document.createElement('div');
+    row.className = 'fc-row';
+    row.style.gridTemplateColumns = '1fr 1fr';
+    row.innerHTML = `
+      <div class="fc-field">
+        <label>Pytanie</label>
+        <div style="font-size:var(--text-sm); padding: var(--space-2) 0;">${esc(c.front)}</div>
+      </div>
+      <div class="fc-field">
+        <label>Odpowiedź</label>
+        <div style="font-size:var(--text-sm); padding: var(--space-2) 0;">${esc(c.back)}</div>
+      </div>
+    `;
+    list.appendChild(row);
+  });
+}
+
+// ── EDIT VIEW ──
+function renderEditView() {
+  const deck = getCurrentDeck();
+  if (!deck) return;
+  document.getElementById('editBreadcrumb').innerHTML = getBreadcrumbHTML() + `<span>${esc(deck.name)}</span>`;
+  document.getElementById('editViewTitle').textContent = 'Edytuj: ' + deck.name;
+  renderEditCards(deck);
+}
+
+function renderEditCards(deck) {
+  const list = document.getElementById('editCardList');
+  list.innerHTML = '';
+  (deck.cards || []).forEach((c, i) => {
+    const row = document.createElement('div');
+    row.className = 'fc-row';
+    row.innerHTML = `
+      <div class="fc-field">
+        <label>Pytanie (frente)</label>
+        <input class="fc-input" data-card="${c.id}" data-field="front" value="${esc(c.front)}" placeholder="Np.: yo" aria-label="Pytanie">
+      </div>
+      <div class="fc-field">
+        <label>Odpowiedź (reverso)</label>
+        <input class="fc-input" data-card="${c.id}" data-field="back" value="${esc(c.back)}" placeholder="Np.: he" aria-label="Odpowiedź">
+      </div>
+      <div class="fc-field" style="grid-column:1/-1">
+        <label>Przykład (opcjonalnie)</label>
+        <input class="fc-input" data-card="${c.id}" data-field="example" value="${esc(c.example||'')}" placeholder="Np.: Yo he comido paella." aria-label="Ejemplo">
+      </div>
+      <button class="fc-delete btn-icon" onclick="deleteCard('${c.id}')" aria-label="Eliminar karta" title="Eliminar">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6"/><path d="M9 6V4h6v2"/></svg>
+      </button>
+    `;
+    list.appendChild(row);
+  });
+}
+
+// ── STUDY ──
+function startStudy(deckId) {
+  const folderData = getCurrentFolderData();
+  const deck = (folderData.decks || []).find(d => d.id === deckId) || getCurrentDeck();
+  if (!deck || !deck.cards || !deck.cards.length) { alert('Este zestaw no tiene kartas.'); return; }
+  state.studyQueue = shuffle([...deck.cards]);
+  state.studyIndex = 0; state.studyGood = 0; state.studyAgain = [];
+  state.isFlipped = false;
+  showView('study');
+  document.getElementById('studyDeckName').textContent = deck.name;
+  document.getElementById('sessionComplete').style.display = 'none';
+  document.getElementById('flashcard').style.display = '';
+  document.querySelectorAll('.study-controls, .study-flip-hint').forEach(el => { if(el) el.style.display = ''; });
+  showStudyCard();
+}
+
+function shuffle(arr) { for (let i = arr.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i+1)); [arr[i], arr[j]] = [arr[j], arr[i]]; } return arr; }
+
+function showStudyCard() {
+  const q = state.studyQueue;
+  const i = state.studyIndex;
+  const total = q.length;
+  document.getElementById('progressFill').style.width = (i / total * 100) + '%';
+  document.getElementById('studyCounter').textContent = `${i + 1} / ${total}`;
+  if (i >= total) { showSessionComplete(); return; }
+  const card = q[i];
+  document.getElementById('cardFront').textContent = card.front;
+  document.getElementById('cardBack').textContent = card.back;
+  document.getElementById('cardExample').textContent = card.example || '';
+  // Reset flip
+  state.isFlipped = false;
+  const fc = document.getElementById('flashcard');
+  fc.classList.remove('flipped');
+  document.getElementById('studyControls').style.display = 'flex';
+  document.getElementById('resultControls').classList.remove('visible');
+}
+
+function showSessionComplete() {
+  document.getElementById('sessionComplete').style.display = 'flex';
+  document.getElementById('flashcard').style.display = 'none';
+  document.getElementById('studyControls').style.display = 'none';
+  document.getElementById('resultControls').classList.remove('visible');
+  const total = state.studyQueue.length;
+  document.getElementById('progressFill').style.width = '100%';
+  document.getElementById('studyCounter').textContent = `${total} / ${total}`;
+  document.getElementById('statGood').textContent = state.studyGood;
+  document.getElementById('statAgain').textContent = state.studyAgain.length;
+}
+
+document.getElementById('flashcard').addEventListener('click', flipCard);
+document.getElementById('flashcard').addEventListener('keydown', e => { if (e.key === ' ' || e.key === 'Enter') flipCard(); });
+document.getElementById('flipBtn').addEventListener('click', flipCard);
+
+function flipCard() {
+  state.isFlipped = !state.isFlipped;
+  document.getElementById('flashcard').classList.toggle('flipped', state.isFlipped);
+  if (state.isFlipped) {
+    document.getElementById('studyControls').style.display = 'none';
+    document.getElementById('resultControls').classList.add('visible');
+  }
+}
+
+document.getElementById('againBtn').addEventListener('click', () => {
+  state.studyAgain.push(state.studyQueue[state.studyIndex]);
+  state.studyIndex++;
+  state.isFlipped = false;
+  if (state.studyIndex >= state.studyQueue.length) { showSessionComplete(); return; }
+  showStudyCard();
+});
+
+document.getElementById('goodBtn').addEventListener('click', () => {
+  state.studyGood++;
+  state.studyIndex++;
+  state.isFlipped = false;
+  if (state.studyIndex >= state.studyQueue.length) { showSessionComplete(); return; }
+  showStudyCard();
+});
+
+document.getElementById('repeatBtn').addEventListener('click', () => {
+  if (!state.studyAgain.length) { showView('deck'); return; }
+  state.studyQueue = shuffle([...state.studyAgain]);
+  state.studyIndex = 0; state.studyGood = 0; state.studyAgain = [];
+  state.isFlipped = false;
+  document.getElementById('sessionComplete').style.display = 'none';
+  document.getElementById('flashcard').style.display = '';
+  document.getElementById('studyControls').style.display = 'flex';
+  showStudyCard();
+});
+
+document.getElementById('finishBtn').addEventListener('click', () => { navigateToDeck(state.currentDeckId); });
+document.getElementById('exitStudyBtn').addEventListener('click', () => { navigateToDeck(state.currentDeckId); });
+
+// ── ADD FOLDER ──
+function openAddFolder() {
+  openModal('Nowy folder', 'Np. Czasowniki, Słownictwo…', '📚', (name, icon) => {
+    state.folders.push({ id: uid(), name, icon, subfolders: [], decks: [] });
+    renderAll();
+    showHome();
+  });
+}
+document.getElementById('addFolderBtn').addEventListener('click', openAddFolder);
+document.getElementById('addFolderMainBtn').addEventListener('click', openAddFolder);
+
+// ── ADD SUBFOLDER ──
+document.getElementById('addSubfolderBtn').addEventListener('click', () => {
+  if (!state.currentFolderId) return;
+  const parentFolder = state.folders.find(x => x.id === state.currentFolderId);
+  if (!parentFolder) return;
+  openModal('Nueva podfolder', 'Np. Czasy złożone…', '🕐', (name, icon) => {
+    if (state.currentSubfolderId) {
+      // Can't add subfolder to subfolder — add to parent
+      parentFolder.subfolders.push({ id: uid(), name, icon, decks: [] });
+    } else {
+      parentFolder.subfolders.push({ id: uid(), name, icon, decks: [] });
+    }
+    renderAll();
+    navigateToFolder(state.currentFolderId);
+  });
+});
+
+// ── ADD DECK ──
+document.getElementById('addDeckBtn').addEventListener('click', () => {
+  const folderData = getCurrentFolderData();
+  if (!folderData) return;
+  openModal('Nowy zestaw de flashcards', 'Np. Haber — Pretérito Perfecto…', '✏️', (name, icon) => {
+    if (!folderData.decks) folderData.decks = [];
+    const deckId = uid();
+    folderData.decks.push({ id: deckId, name, icon, cards: [] });
+    renderAll();
+    navigateToDeck(deckId);
+    // Auto-open edit
+    showView('edit');
+    renderEditView();
+  });
+});
+
+// ── STUDY/EDIT BUTTONS ──
+document.getElementById('studyDeckBtn').addEventListener('click', () => startStudy(state.currentDeckId));
+document.getElementById('editDeckBtn').addEventListener('click', () => { showView('edit'); renderEditView(); });
+
+document.getElementById('cancelEditBtn').addEventListener('click', () => { navigateToDeck(state.currentDeckId); });
+
+document.getElementById('saveEditBtn').addEventListener('click', () => {
+  const deck = getCurrentDeck();
+  if (!deck) return;
+  // Read all inputs
+  document.querySelectorAll('#editCardList .fc-input').forEach(inp => {
+    const cardId = inp.dataset.card;
+    const field = inp.dataset.field;
+    const card = deck.cards.find(c => c.id === cardId);
+    if (card) card[field] = inp.value;
+  });
+  renderAll();
+  navigateToDeck(state.currentDeckId);
+});
+
+document.getElementById('addCardBtn').addEventListener('click', () => {
+  const deck = getCurrentDeck();
+  if (!deck) return;
+  deck.cards.push({ id: uid(), front: '', back: '', example: '' });
+  renderEditCards(deck);
+  // Focus last input
+  const inputs = document.querySelectorAll('#editCardList .fc-input[data-field="front"]');
+  if (inputs.length) inputs[inputs.length - 1].focus();
+});
+
+// ── DELETE FUNCTIONS ──
+function deleteFolder(folderId, e) {
+  e.stopPropagation();
+  if (!confirm('Usunąć ten folder i całą jego zawartość?')) return;
+  state.folders = state.folders.filter(f => f.id !== folderId);
+  renderAll(); showHome();
+}
+function deleteSubfolder(parentId, subfolderId, e) {
+  e.stopPropagation();
+  if (!confirm('¿Eliminar esta podfolder y su contenido?')) return;
+  const parent = state.folders.find(f => f.id === parentId);
+  if (parent) parent.subfolders = parent.subfolders.filter(s => s.id !== subfolderId);
+  renderAll(); navigateToFolder(parentId);
+}
+function deleteDeck(deckId, e) {
+  e.stopPropagation();
+  if (!confirm('¿Eliminar este zestaw?')) return;
+  const folderData = getCurrentFolderData();
+  if (folderData) folderData.decks = (folderData.decks || []).filter(d => d.id !== deckId);
+  renderAll();
+}
+function deleteCard(cardId) {
+  const deck = getCurrentDeck();
+  if (!deck) return;
+  deck.cards = deck.cards.filter(c => c.id !== cardId);
+  renderEditCards(deck);
+}
+
+// ── NAVIGATION HELPERS ──
+function showHome() {
+  state.currentFolderId = null;
+  state.currentSubfolderId = null;
+  state.currentDeckId = null;
+  showView('home');
+  renderHomeView();
+  renderSidebar();
+}
+
+// ── BOOT ──
+const hasStoredData = loadFromStorage();
+if (!hasStoredData) {
+  seedData();
+}
+renderAll();
+
+// ── LOCAL STORAGE ──
+const STORAGE_KEY = 'flashcards_pl_v1';
+
+function saveToStorage() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state.folders));
+    showSaveIndicator();
+  } catch(e) { console.warn('localStorage save failed', e); }
+}
+
+function loadFromStorage() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        state.folders = parsed;
+        return true;
+      }
+    }
+  } catch(e) { console.warn('localStorage load failed', e); }
+  return false;
+}
+
+function showSaveIndicator() {
+  const el = document.getElementById('saveIndicator');
+  el.style.display = 'flex';
+  clearTimeout(el._t);
+  el._t = setTimeout(() => { el.style.display = 'none'; }, 2000);
+}
+
+// ── EXPORT ──
+document.getElementById('exportBtn').addEventListener('click', () => {
+  const data = {
+    version: 1,
+    exportedAt: new Date().toISOString(),
+    folders: state.folders
+  };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  const date = new Date().toISOString().slice(0,10);
+  a.download = `flashcards-kopia-${date}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+});
+
+// ── IMPORT ──
+document.getElementById('importInput').addEventListener('change', (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (ev) => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      const folders = data.folders || (Array.isArray(data) ? data : null);
+      if (!folders) { alert('Nieprawidłowy plik. Upewnij się, że to plik eksportu FlashCards.'); return; }
+      if (!confirm(`Importować ${folders.length} folder(ów)? Bieżące dane zostaną zastąpione.`)) return;
+      state.folders = folders;
+      saveToStorage();
+      renderAll();
+      showHome();
+      alert('Import zakończony pomyślnie!');
+    } catch(err) {
+      alert('Nie można odczytać pliku. Sprawdź, czy plik jest poprawny.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+// Patch all state-mutating functions to auto-save
+const _origRenderAll = renderAll;
+
+// ── AUTO-SAVE PATCHES ──
+// Wrap all functions that mutate state.folders to auto-save
+
+(function() {
+  // Patch addFolder
+  const origAddFolderMainBtn = document.getElementById('addFolderMainBtn');
+  // We use a MutationObserver-free approach: patch the modal confirm flow
+  // Instead, we intercept every renderAll call after mutation
+
+  // Simple approach: save after every renderAll
+  const origRenderAll = window.renderAll;
+  if (origRenderAll) {
+    window.renderAll = function() {
+      origRenderAll();
+      saveToStorage();
+    };
+  }
+
+  // Also save on saveEditBtn
+  document.getElementById('saveEditBtn').addEventListener('click', () => {
+    saveToStorage();
+  }, true);
+})();
+
+</script>
+</body>
+</html>
